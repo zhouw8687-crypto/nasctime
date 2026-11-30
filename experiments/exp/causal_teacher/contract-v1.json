@@ -1,0 +1,135 @@
+{
+  "version": "causal-outcome-v1",
+  "policy": "sla_then_frozen_preference_else_hold_active",
+  "action_grid": {
+    "path_id": [
+      "direct",
+      "detour"
+    ],
+    "ran_bands": [
+      4,
+      10
+    ],
+    "upf_video_rate_bps": [
+      1000000,
+      3000000
+    ]
+  },
+  "clocks": {
+    "unit": "simulation_ns",
+    "period_ns": 20000000,
+    "ttl_ns": 40000000,
+    "history_frames_per_domain": 4,
+    "arrival_rule": "source_ns <= arrival_ns <= decision_ns < valid_until_ns (for newest); earlier arrived frames may be used only as history",
+    "action_at": "decision_ns",
+    "evaluation_window": "[decision_ns,decision_ns+100000000)",
+    "action_hold_ns": 100000000,
+    "endpoint_drain_ns": 4000000000
+  },
+  "wire": {
+    "matched_compact_application_bps": 19200,
+    "bytes_per_domain_frame": 16,
+    "header_bytes": 12,
+    "payload_bytes": 4,
+    "domains": 3,
+    "full_precision_role": "uncompressed causal reference outside the matched-rate compact cohort"
+  },
+  "input": {
+    "required": [
+      "version",
+      "decision_ns",
+      "active_action",
+      "intent",
+      "reports"
+    ],
+    "report_envelope": [
+      "source_ns",
+      "arrival_ns",
+      "valid_until_ns",
+      "fields"
+    ],
+    "reports": {
+      "ran": [
+        "ue0_backlog_bytes",
+        "cell_max_bands"
+      ],
+      "transport": [
+        "direct_queue_packets",
+        "detour_queue_packets",
+        "direct_control_bits",
+        "detour_control_bits",
+        "direct_available",
+        "detour_available",
+        "direct_bps",
+        "detour_bps"
+      ],
+      "core": [
+        "offered_video_bps",
+        "capacity_bps",
+        "burst_bytes"
+      ]
+    },
+    "intent": [
+      "control_bps",
+      "video_target_bps",
+      "control_deadline_ns",
+      "minimum_on_time_fraction"
+    ],
+    "private_excluded": [
+      "scenario_id",
+      "scene/family ID",
+      "seed",
+      "scenario_context",
+      "all scheduled disturbance parameters",
+      "termination/continuation schedule",
+      "post-branch measurements",
+      "oracle labels"
+    ]
+  },
+  "sla": {
+    "flow": "UE0 control UDP/6200",
+    "deadline_ns": 20000000,
+    "minimum_on_time_fraction": 0.99,
+    "require_all_resources_valid": true,
+    "missing_report": "ignore unarrived reports and fall back if a domain has no live received report"
+  },
+  "tolerance": {
+    "rule": "for noninferiority require no added measured final violations versus full causal predictor; on both-safe cases require paired one-sided 95% upper confidence bound for full-minus-compact utility <= margin; resample split groups, separately for each declared preference",
+    "utility_margin": 0.02,
+    "bootstrap_seed": 6130,
+    "bootstrap_repetitions": 5000,
+    "minimum_paired_groups": 5,
+    "tie_abs_tolerance": 1e-12,
+    "declared_before_blind": true
+  },
+  "scales": {
+    "video_bits": 200000,
+    "video_on_time": 25,
+    "competitor_bits": 2400000,
+    "ran_blocks": 2000,
+    "branch_bit_hops": 2000000
+  },
+  "preferences": {
+    "balanced": {
+      "video_bits": 0.4,
+      "video_on_time": 0.2,
+      "competitor_bits": 0.2,
+      "ran_blocks": 0.1,
+      "branch_bit_hops": 0.1
+    },
+    "video_first": {
+      "video_bits": 0.45,
+      "video_on_time": 0.35,
+      "competitor_bits": 0.05,
+      "ran_blocks": 0.05,
+      "branch_bit_hops": 0.1
+    },
+    "shared_radio": {
+      "video_bits": 0.25,
+      "video_on_time": 0.1,
+      "competitor_bits": 0.45,
+      "ran_blocks": 0.15,
+      "branch_bit_hops": 0.05
+    }
+  }
+}
