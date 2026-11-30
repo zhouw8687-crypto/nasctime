@@ -1,0 +1,864 @@
+{
+  "schema_version": "semantic-scenario-manifest/2",
+  "release": "r2-public-dev-v0.2.0-increment",
+  "status": "frozen_before_reserved_execution",
+  "config_path": "experiments/exp/semantic_scenarios/scenarios.ini",
+  "baseline_commit": "052b49c977f510e3f56f45e4811dd9bc2ee7bfc6",
+  "scheduler": "PF",
+  "target_ue": "ue[0]",
+  "drain_ms": 4000,
+  "initial_action": {
+    "path_id": "direct",
+    "ran_bands": 4,
+    "upf_video_rate_bps": 3000000
+  },
+  "prefix_policy": "no_control_change_before_source_time",
+  "candidate_axes": {
+    "path_id": [
+      "direct",
+      "detour"
+    ],
+    "ran_bands": [
+      4,
+      10
+    ],
+    "upf_video_rate_bps": [
+      1000000,
+      3000000
+    ]
+  },
+  "control_sla": {
+    "ue": "ue[0]",
+    "flow": "control",
+    "udp_dest_port": 6200,
+    "deadline_ms": 20,
+    "minimum_on_time_pct": 99,
+    "denominator": "source_packets_in_evaluation_window",
+    "failure": "a real control packet is late or missing, and the fraction on time falls below 99%"
+  },
+  "flows": [
+    {
+      "ue": "ue[0]",
+      "flow": "control",
+      "udp_dest_port": 6200
+    },
+    {
+      "ue": "ue[0]",
+      "flow": "video",
+      "udp_dest_port": 6204
+    },
+    {
+      "ue": "ue[1]",
+      "flow": "radio_competitor",
+      "udp_dest_port": 6400
+    },
+    {
+      "ue": null,
+      "flow": "wired_background",
+      "udp_dest_port": 6300
+    }
+  ],
+  "units": {
+    "source_time_ms": "simulation_ms",
+    "valid_until_ms": "simulation_ms",
+    "evaluation_window_ms": "simulation_ms_half_open",
+    "video_on_time_20ms_payload_bits": "application_bits",
+    "n3_ip_bit_hops": "outer_ipv4_bit_hops",
+    "cell_rb_slots": "allocated_logical_blocks_summed_over_slots",
+    "configured_rate": "bit/s",
+    "capacity": "bit/s",
+    "source_time_ns": "simulation_ns",
+    "valid_until_ns": "simulation_ns",
+    "local_evaluation_window_ms": "simulation_ms_half_open"
+  },
+  "preferences": {
+    "deadline_video": {
+      "terms": [
+        {
+          "metric": "video_on_time_20ms_payload_bits",
+          "direction": "max",
+          "scale": 2000000,
+          "weight": 1
+        },
+        {
+          "metric": "n3_ip_bit_hops",
+          "direction": "min",
+          "scale": 4000000,
+          "weight": 0.05
+        },
+        {
+          "metric": "cell_rb_slots",
+          "direction": "min",
+          "scale": 10000,
+          "weight": 0.03
+        }
+      ]
+    },
+    "resource_economy": {
+      "terms": [
+        {
+          "metric": "video_on_time_20ms_payload_bits",
+          "direction": "max",
+          "scale": 2000000,
+          "weight": 0.15
+        },
+        {
+          "metric": "n3_ip_bit_hops",
+          "direction": "min",
+          "scale": 4000000,
+          "weight": 1
+        },
+        {
+          "metric": "cell_rb_slots",
+          "direction": "min",
+          "scale": 10000,
+          "weight": 0.2
+        }
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "scenario_id": "dev-core-identical-delivery",
+      "scenario_family": "core-video",
+      "split": "train",
+      "split_group": "r2-dev/dev-core-identical-delivery/47",
+      "seed": 47,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.upf.dnPpp.ingressTC.capacitySchedule": "[{atMs: 508, bps: 850000}, {atMs: 1029, bps: 3000000}]"
+      },
+      "source_time_ms": 520,
+      "valid_until_ms": 580,
+      "evaluation_window_ms": [
+        520,
+        1020
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 520000000,
+      "valid_until_ns": 580000000,
+      "local_evaluation_window_ms": [
+        520,
+        620
+      ]
+    },
+    {
+      "scenario_id": "dev-edge-865",
+      "scenario_family": "critical",
+      "split": "train",
+      "split_group": "r2-dev/dev-edge-865/37",
+      "seed": 37,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.NE1.app[0].startTime": "471ms",
+        "*.NE1.app[0].stopTime": "971ms",
+        "*.NE1.app[0].sendInterval": "865us",
+        "*.NE1.app[0].dscp": "46"
+      },
+      "source_time_ms": 480,
+      "valid_until_ms": 540,
+      "evaluation_window_ms": [
+        480,
+        980
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 480000000,
+      "valid_until_ns": 540000000,
+      "local_evaluation_window_ms": [
+        480,
+        580
+      ]
+    },
+    {
+      "scenario_id": "dev-edge-866",
+      "scenario_family": "critical",
+      "split": "train",
+      "split_group": "r2-dev/dev-edge-866/37",
+      "seed": 37,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.NE1.app[0].startTime": "471ms",
+        "*.NE1.app[0].stopTime": "971ms",
+        "*.NE1.app[0].sendInterval": "866us",
+        "*.NE1.app[0].dscp": "46"
+      },
+      "source_time_ms": 480,
+      "valid_until_ms": 540,
+      "evaluation_window_ms": [
+        480,
+        980
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 480000000,
+      "valid_until_ns": 540000000,
+      "local_evaluation_window_ms": [
+        480,
+        580
+      ]
+    },
+    {
+      "scenario_id": "dev2-wired-0",
+      "scenario_family": "critical",
+      "split": "train",
+      "split_group": "r2-dev/dev2-wired-0/79",
+      "seed": 79,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.NE1.app[0].startTime": "470ms",
+        "*.NE1.app[0].stopTime": "975ms",
+        "*.NE1.app[0].sendInterval": "821us",
+        "*.NE1.app[0].dscp": "46"
+      },
+      "source_time_ms": 500,
+      "valid_until_ms": 560,
+      "evaluation_window_ms": [
+        500,
+        1000
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 500000000,
+      "valid_until_ns": 560000000,
+      "local_evaluation_window_ms": [
+        500,
+        600
+      ]
+    },
+    {
+      "scenario_id": "dev2-core-0",
+      "scenario_family": "core-video",
+      "split": "train",
+      "split_group": "r2-dev/dev2-core-0/101",
+      "seed": 101,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.upf.dnPpp.ingressTC.capacitySchedule": "[{atMs: 476, bps: 423000}, {atMs: 947, bps: 3000000}]"
+      },
+      "source_time_ms": 500,
+      "valid_until_ms": 560,
+      "evaluation_window_ms": [
+        500,
+        1000
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 500000000,
+      "valid_until_ns": 560000000,
+      "local_evaluation_window_ms": [
+        500,
+        600
+      ]
+    },
+    {
+      "scenario_id": "dev2-migration-0",
+      "scenario_family": "migration",
+      "split": "train",
+      "split_group": "r2-dev/dev2-migration-0/131",
+      "seed": 131,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.upf.dnPpp.ingressTC.capacitySchedule": "[{atMs: 457, bps: 550000}, {atMs: 655, bps: 3000000}]",
+        "*.NE1.app[0].startTime": "632ms",
+        "*.NE1.app[0].stopTime": "963ms",
+        "*.NE1.app[0].sendInterval": "808us",
+        "*.NE1.app[0].dscp": "46",
+        "*.gnb1.app[0].startTime": "415ms",
+        "*.gnb1.app[0].stopTime": "813ms",
+        "*.gnb1.app[0].sendInterval": "200us"
+      },
+      "source_time_ms": 500,
+      "valid_until_ms": 560,
+      "evaluation_window_ms": [
+        500,
+        1000
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 500000000,
+      "valid_until_ns": 560000000,
+      "local_evaluation_window_ms": [
+        500,
+        600
+      ]
+    },
+    {
+      "scenario_id": "dev2-wired-1",
+      "scenario_family": "critical",
+      "split": "train",
+      "split_group": "r2-dev/dev2-wired-1/81",
+      "seed": 81,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.NE1.app[0].startTime": "494ms",
+        "*.NE1.app[0].stopTime": "986ms",
+        "*.NE1.app[0].sendInterval": "843us",
+        "*.NE1.app[0].dscp": "46"
+      },
+      "source_time_ms": 520,
+      "valid_until_ms": 580,
+      "evaluation_window_ms": [
+        520,
+        1020
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 520000000,
+      "valid_until_ns": 580000000,
+      "local_evaluation_window_ms": [
+        520,
+        620
+      ]
+    },
+    {
+      "scenario_id": "dev2-core-1",
+      "scenario_family": "core-video",
+      "split": "train",
+      "split_group": "r2-dev/dev2-core-1/102",
+      "seed": 102,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.upf.dnPpp.ingressTC.capacitySchedule": "[{atMs: 505, bps: 507000}, {atMs: 960, bps: 3000000}]"
+      },
+      "source_time_ms": 520,
+      "valid_until_ms": 580,
+      "evaluation_window_ms": [
+        520,
+        1020
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 520000000,
+      "valid_until_ns": 580000000,
+      "local_evaluation_window_ms": [
+        520,
+        620
+      ]
+    },
+    {
+      "scenario_id": "dev2-migration-1",
+      "scenario_family": "migration",
+      "split": "train",
+      "split_group": "r2-dev/dev2-migration-1/132",
+      "seed": 132,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.NE1.app[0].startTime": "472ms",
+        "*.NE1.app[0].stopTime": "714ms",
+        "*.NE1.app[0].sendInterval": "839us",
+        "*.NE1.app[0].dscp": "46",
+        "*.upf.dnPpp.ingressTC.capacitySchedule": "[{atMs: 693, bps: 543000}, {atMs: 938, bps: 3000000}]",
+        "*.gnb1.app[0].startTime": "442ms",
+        "*.gnb1.app[0].stopTime": "846ms",
+        "*.gnb1.app[0].sendInterval": "219us"
+      },
+      "source_time_ms": 520,
+      "valid_until_ms": 580,
+      "evaluation_window_ms": [
+        520,
+        1020
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 520000000,
+      "valid_until_ns": 580000000,
+      "local_evaluation_window_ms": [
+        520,
+        620
+      ]
+    },
+    {
+      "scenario_id": "dev2-wired-2",
+      "scenario_family": "critical",
+      "split": "train",
+      "split_group": "r2-dev/dev2-wired-2/83",
+      "seed": 83,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.NE1.app[0].startTime": "518ms",
+        "*.NE1.app[0].stopTime": "997ms",
+        "*.NE1.app[0].sendInterval": "853us",
+        "*.NE1.app[0].dscp": "46"
+      },
+      "source_time_ms": 540,
+      "valid_until_ms": 600,
+      "evaluation_window_ms": [
+        540,
+        1040
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 540000000,
+      "valid_until_ns": 600000000,
+      "local_evaluation_window_ms": [
+        540,
+        640
+      ]
+    },
+    {
+      "scenario_id": "dev2-core-2",
+      "scenario_family": "core-video",
+      "split": "train",
+      "split_group": "r2-dev/dev2-core-2/103",
+      "seed": 103,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.upf.dnPpp.ingressTC.capacitySchedule": "[{atMs: 534, bps: 680000}, {atMs: 973, bps: 3000000}]"
+      },
+      "source_time_ms": 540,
+      "valid_until_ms": 600,
+      "evaluation_window_ms": [
+        540,
+        1040
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 540000000,
+      "valid_until_ns": 600000000,
+      "local_evaluation_window_ms": [
+        540,
+        640
+      ]
+    },
+    {
+      "scenario_id": "dev2-migration-2",
+      "scenario_family": "migration",
+      "split": "train",
+      "split_group": "r2-dev/dev2-migration-2/133",
+      "seed": 133,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.upf.dnPpp.ingressTC.capacitySchedule": "[{atMs: 497, bps: 624000}, {atMs: 721, bps: 3000000}]",
+        "*.NE1.app[0].startTime": "696ms",
+        "*.NE1.app[0].stopTime": "1003ms",
+        "*.NE1.app[0].sendInterval": "854us",
+        "*.NE1.app[0].dscp": "46",
+        "*.gnb1.app[0].startTime": "469ms",
+        "*.gnb1.app[0].stopTime": "879ms",
+        "*.gnb1.app[0].sendInterval": "238us"
+      },
+      "source_time_ms": 540,
+      "valid_until_ms": 600,
+      "evaluation_window_ms": [
+        540,
+        1040
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 540000000,
+      "valid_until_ns": 600000000,
+      "local_evaluation_window_ms": [
+        540,
+        640
+      ]
+    },
+    {
+      "scenario_id": "dev2-wired-3",
+      "scenario_family": "critical",
+      "split": "train",
+      "split_group": "r2-dev/dev2-wired-3/85",
+      "seed": 85,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.NE1.app[0].startTime": "542ms",
+        "*.NE1.app[0].stopTime": "1008ms",
+        "*.NE1.app[0].sendInterval": "864us",
+        "*.NE1.app[0].dscp": "46"
+      },
+      "source_time_ms": 560,
+      "valid_until_ms": 620,
+      "evaluation_window_ms": [
+        560,
+        1060
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 560000000,
+      "valid_until_ns": 620000000,
+      "local_evaluation_window_ms": [
+        560,
+        660
+      ]
+    },
+    {
+      "scenario_id": "dev2-core-3",
+      "scenario_family": "core-video",
+      "split": "train",
+      "split_group": "r2-dev/dev2-core-3/104",
+      "seed": 104,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.upf.dnPpp.ingressTC.capacitySchedule": "[{atMs: 563, bps: 825000}, {atMs: 986, bps: 3000000}]"
+      },
+      "source_time_ms": 560,
+      "valid_until_ms": 620,
+      "evaluation_window_ms": [
+        560,
+        1060
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 560000000,
+      "valid_until_ns": 620000000,
+      "local_evaluation_window_ms": [
+        560,
+        660
+      ]
+    },
+    {
+      "scenario_id": "dev2-migration-3",
+      "scenario_family": "migration",
+      "split": "train",
+      "split_group": "r2-dev/dev2-migration-3/134",
+      "seed": 134,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.NE1.app[0].startTime": "512ms",
+        "*.NE1.app[0].stopTime": "740ms",
+        "*.NE1.app[0].sendInterval": "866us",
+        "*.NE1.app[0].dscp": "46",
+        "*.upf.dnPpp.ingressTC.capacitySchedule": "[{atMs: 719, bps: 665000}, {atMs: 992, bps: 3000000}]",
+        "*.gnb1.app[0].startTime": "496ms",
+        "*.gnb1.app[0].stopTime": "912ms",
+        "*.gnb1.app[0].sendInterval": "257us"
+      },
+      "source_time_ms": 560,
+      "valid_until_ms": 620,
+      "evaluation_window_ms": [
+        560,
+        1060
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 560000000,
+      "valid_until_ns": 620000000,
+      "local_evaluation_window_ms": [
+        560,
+        660
+      ]
+    },
+    {
+      "scenario_id": "dev2-wired-4",
+      "scenario_family": "critical",
+      "split": "validation",
+      "split_group": "r2-dev/dev2-wired-4/87",
+      "seed": 87,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.NE1.app[0].startTime": "566ms",
+        "*.NE1.app[0].stopTime": "1019ms",
+        "*.NE1.app[0].sendInterval": "870us",
+        "*.NE1.app[0].dscp": "46"
+      },
+      "source_time_ms": 580,
+      "valid_until_ms": 640,
+      "evaluation_window_ms": [
+        580,
+        1080
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 580000000,
+      "valid_until_ns": 640000000,
+      "local_evaluation_window_ms": [
+        580,
+        680
+      ]
+    },
+    {
+      "scenario_id": "dev2-core-4",
+      "scenario_family": "core-video",
+      "split": "validation",
+      "split_group": "r2-dev/dev2-core-4/105",
+      "seed": 105,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.upf.dnPpp.ingressTC.capacitySchedule": "[{atMs: 592, bps: 940000}, {atMs: 999, bps: 3000000}]"
+      },
+      "source_time_ms": 580,
+      "valid_until_ms": 640,
+      "evaluation_window_ms": [
+        580,
+        1080
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 580000000,
+      "valid_until_ns": 640000000,
+      "local_evaluation_window_ms": [
+        580,
+        680
+      ]
+    },
+    {
+      "scenario_id": "dev2-migration-4",
+      "scenario_family": "migration",
+      "split": "validation",
+      "split_group": "r2-dev/dev2-migration-4/135",
+      "seed": 135,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.upf.dnPpp.ingressTC.capacitySchedule": "[{atMs: 537, bps: 698000}, {atMs: 787, bps: 3000000}]",
+        "*.NE1.app[0].startTime": "760ms",
+        "*.NE1.app[0].stopTime": "1043ms",
+        "*.NE1.app[0].sendInterval": "874us",
+        "*.NE1.app[0].dscp": "46",
+        "*.gnb1.app[0].startTime": "523ms",
+        "*.gnb1.app[0].stopTime": "945ms",
+        "*.gnb1.app[0].sendInterval": "276us"
+      },
+      "source_time_ms": 580,
+      "valid_until_ms": 640,
+      "evaluation_window_ms": [
+        580,
+        1080
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 580000000,
+      "valid_until_ns": 640000000,
+      "local_evaluation_window_ms": [
+        580,
+        680
+      ]
+    },
+    {
+      "scenario_id": "dev2-wired-5",
+      "scenario_family": "critical",
+      "split": "validation",
+      "split_group": "r2-dev/dev2-wired-5/89",
+      "seed": 89,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.NE1.app[0].startTime": "590ms",
+        "*.NE1.app[0].stopTime": "1030ms",
+        "*.NE1.app[0].sendInterval": "889us",
+        "*.NE1.app[0].dscp": "46"
+      },
+      "source_time_ms": 600,
+      "valid_until_ms": 660,
+      "evaluation_window_ms": [
+        600,
+        1100
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 600000000,
+      "valid_until_ns": 660000000,
+      "local_evaluation_window_ms": [
+        600,
+        700
+      ]
+    },
+    {
+      "scenario_id": "dev2-core-5",
+      "scenario_family": "core-video",
+      "split": "validation",
+      "split_group": "r2-dev/dev2-core-5/106",
+      "seed": 106,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.upf.dnPpp.ingressTC.capacitySchedule": "[{atMs: 621, bps: 1170000}, {atMs: 1012, bps: 3000000}]"
+      },
+      "source_time_ms": 600,
+      "valid_until_ms": 660,
+      "evaluation_window_ms": [
+        600,
+        1100
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 600000000,
+      "valid_until_ns": 660000000,
+      "local_evaluation_window_ms": [
+        600,
+        700
+      ]
+    },
+    {
+      "scenario_id": "dev2-migration-5",
+      "scenario_family": "migration",
+      "split": "validation",
+      "split_group": "r2-dev/dev2-migration-5/136",
+      "seed": 136,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.NE1.app[0].startTime": "552ms",
+        "*.NE1.app[0].stopTime": "766ms",
+        "*.NE1.app[0].sendInterval": "896us",
+        "*.NE1.app[0].dscp": "46",
+        "*.upf.dnPpp.ingressTC.capacitySchedule": "[{atMs: 745, bps: 787000}, {atMs: 1046, bps: 3000000}]",
+        "*.gnb1.app[0].startTime": "550ms",
+        "*.gnb1.app[0].stopTime": "978ms",
+        "*.gnb1.app[0].sendInterval": "295us"
+      },
+      "source_time_ms": 600,
+      "valid_until_ms": 660,
+      "evaluation_window_ms": [
+        600,
+        1100
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 600000000,
+      "valid_until_ns": 660000000,
+      "local_evaluation_window_ms": [
+        600,
+        700
+      ]
+    },
+    {
+      "scenario_id": "dev2-baseline-0",
+      "scenario_family": "radio",
+      "split": "train",
+      "split_group": "r2-dev/dev2-baseline-0/151",
+      "seed": 151,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.gnb1.app[0].startTime": "474ms",
+        "*.gnb1.app[0].stopTime": "976ms",
+        "*.gnb1.app[0].sendInterval": "235us"
+      },
+      "source_time_ms": 540,
+      "valid_until_ms": 600,
+      "evaluation_window_ms": [
+        540,
+        1040
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 540000000,
+      "valid_until_ns": 600000000,
+      "local_evaluation_window_ms": [
+        540,
+        640
+      ]
+    },
+    {
+      "scenario_id": "dev2-baseline-1",
+      "scenario_family": "stable",
+      "split": "train",
+      "split_group": "r2-dev/dev2-baseline-1/152",
+      "seed": 152,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {},
+      "source_time_ms": 580,
+      "valid_until_ms": 640,
+      "evaluation_window_ms": [
+        580,
+        1080
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 580000000,
+      "valid_until_ns": 640000000,
+      "local_evaluation_window_ms": [
+        580,
+        680
+      ]
+    },
+    {
+      "scenario_id": "dev2-baseline-2",
+      "scenario_family": "radio",
+      "split": "validation",
+      "split_group": "r2-dev/dev2-baseline-2/153",
+      "seed": 153,
+      "config": "SemanticScenariosPF",
+      "ini_overrides": {
+        "*.gnb1.app[0].startTime": "538ms",
+        "*.gnb1.app[0].stopTime": "1086ms",
+        "*.gnb1.app[0].sendInterval": "317us"
+      },
+      "source_time_ms": 620,
+      "valid_until_ms": 680,
+      "evaluation_window_ms": [
+        620,
+        1120
+      ],
+      "action_hold_ms": 500,
+      "preference_ids": [
+        "deadline_video",
+        "resource_economy"
+      ],
+      "source_time_ns": 620000000,
+      "valid_until_ns": 680000000,
+      "local_evaluation_window_ms": [
+        620,
+        720
+      ]
+    }
+  ],
+  "protocol": "One exact action at the common fork, held for 500 ms, then restore the common initial action. The 100 ms window is a separate diagnostic.",
+  "control_contract_file": "asof-contract.json"
+}
