@@ -1,5 +1,7 @@
+#include <chrono>
 #include <array>
 #include <fstream>
+#include <limits>
 #include <optional>
 
 #include "inet/common/InitStages.h"
@@ -33,6 +35,8 @@ class RouteController : public cSimpleModule
     std::ofstream trace;
     Connection connection;
     cMessage *tick = nullptr;
+    cMessage *applyTick = nullptr;
+    json pendingDecision;
     int request = 0;
     int generation = 0;
     bool online = false;
@@ -119,6 +123,8 @@ class RouteController : public cSimpleModule
             throw cRuntimeError("Invalid route controller sampling times");
         tick = new cMessage("routeObservation");
         tick->setSchedulingPriority(10);
+        applyTick = new cMessage("routeEffectiveAction");
+        applyTick->setSchedulingPriority(9);
         scheduleAt(startTime, tick);
     }
 
@@ -193,27 +199,53 @@ class RouteController : public cSimpleModule
         return {"applied", "policy_updated"};
     }
 
-    json execute(const json& decision)
+    json execute(const json& decision, int expectedRequest, bool effective = false)
     {
+        using WallClock = std::chrono::steady_clock;
+        const auto enter = WallClock::now();
         std::pair<const char *, const char *> result{"rejected", "invalid_decision"};
         if (decision.is_object() && decision.contains("version") && decision["version"] == 1
                 && decision.contains("type") && decision["type"] == "decision"
-                && decision.contains("request_id") && decision["request_id"] == request
+                && decision.contains("request_id") && decision["request_id"] == expectedRequest
                 && decision.contains("base_generation") && decision["base_generation"] == generation
-                && decision.contains("action"))
-            result = apply(decision["action"]);
+                && decision.contains("action")) {
+            const auto now = simTime().inUnit(SIMTIME_NS);
+            const auto due = decision.value("apply_not_before_ns", now);
+            const auto expiry = decision.value("apply_valid_until_ns", std::numeric_limits<int64_t>::max());
+            if (now >= expiry || due >= expiry)
+                result = {"expired", "source_validity_ended"};
+            else if (!effective && due > now && !decision["action"].is_null()) {
+                if (applyTick->isScheduled()) {
+                    result = {"busy", "pending_action"};
+                } else {
+                    pendingDecision = decision;
+                    scheduleAt(SimTime(due, SIMTIME_NS), applyTick);
+                    result = {"scheduled", "awaiting_effective_time"};
+                }
+            } else {
+                result = apply(decision["action"]);
+            }
+        }
 
         const auto& current = paths[readPath()];
-        json ack = {{"version", 1}, {"type", "ack"}, {"request_id", request}, {"generation", generation},
+        json ack = {{"version", 1}, {"type", effective ? "effective_ack" : "ack"},
+                {"request_id", expectedRequest}, {"generation", generation},
                 {"sim_time_ns", simTime().inUnit(SIMTIME_NS)}, {"status", result.first}, {"reason", result.second},
                 {"path_id", current.id}, {"interface", current.interface->getInterfaceName()},
                 {"gateway", current.address.str()}, {"destination", destination.str()}};
+        ack["executor_wall_ns"] = std::chrono::duration_cast<std::chrono::nanoseconds>(WallClock::now() - enter).count();
         recordResources(ack);
         return ack;
     }
 
-    void handleMessage(cMessage *) override
+    void handleMessage(cMessage *event) override
     {
+        if (event == applyTick) {
+            const int expected = pendingDecision.at("request_id").get<int>();
+            writeTrace(execute(pendingDecision, expected, true));
+            pendingDecision = nullptr;
+            return;
+        }
         json observation = {{"version", 1}, {"type", "observation"}, {"request_id", ++request},
                 {"generation", generation}, {"sim_time_ns", simTime().inUnit(SIMTIME_NS)},
                 {"path_id", paths[readPath()].id}, {"direct_queue_packets", backlog(0)},
@@ -226,7 +258,7 @@ class RouteController : public cSimpleModule
             writeTrace({{"type", "received_decision"}, {"request_id", request},
                         {"sim_time_ns", simTime().inUnit(SIMTIME_NS)},
                         {"decision", decision.is_discarded() ? json(nullptr) : decision}});
-            const auto ack = execute(decision);
+            const auto ack = execute(decision, request);
             writeTrace(ack);
             connection.write(ack);
         }
@@ -236,7 +268,7 @@ class RouteController : public cSimpleModule
     }
 
   public:
-    ~RouteController() override { cancelAndDelete(tick); }
+    ~RouteController() override { cancelAndDelete(tick); cancelAndDelete(applyTick); }
 };
 
 Define_Module(RouteController);
