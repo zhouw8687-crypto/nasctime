@@ -1,0 +1,110 @@
+{
+  "schema_version": "semantic-asof/2",
+  "kind": "synthetic_wiring_fixture",
+  "decision_ns": 1290020000000,
+  "messages": [
+    {
+      "domain": "ran",
+      "source_ns": 1290000000000,
+      "received_ns": 1290005000000,
+      "valid_until_ns": 1290060000000,
+      "frame_bytes": 16,
+      "state": {
+        "max_bands": 24,
+        "mac_backlog_bytes": 120
+      }
+    },
+    {
+      "domain": "transport",
+      "source_ns": 1290000000000,
+      "received_ns": 1290012000000,
+      "valid_until_ns": 1290060000000,
+      "frame_bytes": 16,
+      "state": {
+        "current_path": "direct",
+        "paths": {
+          "direct": {
+            "available": true,
+            "queued_packets": 24,
+            "control_queue_bits": 17776,
+            "bottleneck_bps": 10000000
+          },
+          "detour": {
+            "available": true,
+            "queued_packets": 0,
+            "control_queue_bits": 0,
+            "bottleneck_bps": 100000000
+          }
+        }
+      }
+    },
+    {
+      "domain": "core",
+      "source_ns": 1289980000000,
+      "received_ns": 1290005000000,
+      "valid_until_ns": 1290040000000,
+      "frame_bytes": 16,
+      "state": {
+        "offered_video_bps": 2000000,
+        "burst_bytes": 4120,
+        "max_ip_rate_bps": 800000
+      }
+    }
+  ],
+  "model_input": {
+    "active_action": {
+      "path_id": "direct",
+      "ran_bands": 4,
+      "upf_video_rate_bps": 3000000
+    },
+    "intent": {
+      "control_ue": "ue[0]",
+      "control_flow": "udp/6200",
+      "video_ue": "ue[0]",
+      "video_flow": "udp/6204",
+      "competitor_ue": "ue[1]",
+      "competitor_flow": "udp/6400",
+      "control_deadline_ns": 20000000,
+      "minimum_control_on_time_pct": 99,
+      "control_offered_bps": 320000,
+      "video_offered_bps": 2000000
+    },
+    "latest": {
+      "ran": {
+        "age_ns": 20000000,
+        "state": {
+          "max_bands": 24,
+          "mac_backlog_bytes": 120
+        }
+      },
+      "transport": {
+        "age_ns": 20000000,
+        "state": {
+          "current_path": "direct",
+          "paths": {
+            "direct": {
+              "available": true,
+              "queued_packets": 24,
+              "control_queue_bits": 17776,
+              "bottleneck_bps": 10000000
+            },
+            "detour": {
+              "available": true,
+              "queued_packets": 0,
+              "control_queue_bits": 0,
+              "bottleneck_bps": 100000000
+            }
+          }
+        }
+      },
+      "core": {
+        "age_ns": 40000000,
+        "state": {
+          "offered_video_bps": 2000000,
+          "burst_bytes": 4120,
+          "max_ip_rate_bps": 800000
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "schema_version": "semantic-asof/2",
+  "release": "v0.1.0",
+  "scope": "fixed-prefix paired action replay",
+  "clock": {
+    "unit": "ns",
+    "period_ns": 20000000,
+    "ttl_ns": 60000000,
+    "expiry": "age >= ttl",
+    "one_way_ns": {
+      "ran": 5000000,
+      "transport": 12000000,
+      "core": 25000000
+    },
+    "arrival_tie": "arrival <= decision",
+    "source_frame_header_bytes": 12,
+    "payload_bytes_per_domain": 4,
+    "domains_per_tick": 3,
+    "bits_per_tick": 384,
+    "application_bits_per_second": 19200,
+    "accounting": "serialized application report frames; constant width including header; 20ms cadence; exclude TCP/control and diagnostic logs"
+  },
+  "action_axes": {
+    "path_id": [
+      "direct",
+      "detour"
+    ],
+    "ran_bands": [
+      4,
+      10
+    ],
+    "upf_video_rate_bps": [
+      1000000,
+      3000000
+    ]
+  },
+  "initial_action": {
+    "path_id": "direct",
+    "ran_bands": 4,
+    "upf_video_rate_bps": 3000000
+  },
+  "fallback": "hold active action when a domain is missing/expired or no requested action is selected",
+  "window": {
+    "duration_ns": 500000000,
+    "start": "controller decision / actual apply at solver tick",
+    "membership": "source send time [apply, apply + duration)",
+    "drain_ns": 4000000000,
+    "control_deadline_ns": 20000000,
+    "min_on_time_fraction": 0.99
+  },
+  "model_input": {
+    "top_level": [
+      "active_action",
+      "intent",
+      "latest"
+    ],
+    "latest_domains": [
+      "core",
+      "ran",
+      "transport"
+    ],
+    "report": [
+      "age_ns",
+      "state"
+    ],
+    "missing_value": null,
+    "fields": {
+      "ran": {
+        "max_bands": "logical bands",
+        "mac_backlog_bytes": "B; only target UE0 MAC virtual buffers"
+      },
+      "transport": {
+        "current_path": "direct|detour",
+        "paths": [
+          "direct",
+          "detour"
+        ],
+        "fields": {
+          "available": "bool",
+          "queued_packets": "packets",
+          "control_queue_bits": "bit",
+          "bottleneck_bps": "bit/s"
+        }
+      },
+      "core": {
+        "offered_video_bps": "application bit/s, measured from preceding 100 ms only",
+        "burst_bytes": "IP B",
+        "max_ip_rate_bps": "bit/s; observed physical admission ceiling"
+      }
+    }
+  },
+  "intent": {
+    "control_ue": "ue[0]",
+    "control_flow": "udp/6200",
+    "video_ue": "ue[0]",
+    "video_flow": "udp/6204",
+    "competitor_ue": "ue[1]",
+    "competitor_flow": "udp/6400",
+    "control_deadline_ns": 20000000,
+    "minimum_control_on_time_pct": 99,
+    "control_offered_bps": 320000,
+    "video_offered_bps": 2000000
+  },
+  "audit_model_separation": {
+    "message_envelope": [
+      "domain",
+      "source_ns",
+      "received_ns",
+      "valid_until_ns",
+      "frame_bytes",
+      "state"
+    ],
+    "clock_origin": "independently randomized per evaluation request; transport/audit only",
+    "model_keys_forbidden": [
+      "scenario_id",
+      "split_group",
+      "seed",
+      "phase",
+      "schedule",
+      "perturbation",
+      "decision_ns",
+      "source_ns",
+      "received_ns",
+      "valid_until_ns",
+      "future",
+      "label",
+      "outcome",
+      "counterfactual",
+      "window_start",
+      "window_end",
+      "episode_step"
+    ],
+    "policy_order": "shuffle evaluation requests; broker join tokens remain outside the policy call",
+    "blind_files": "private A100 inputs and labels; no export to training view",
+    "authority_note": "a callable receiving model_input is a contract boundary, not a security sandbox for arbitrary Python running under the same OS account"
+  },
+  "preferences": {
+    "round1_scene": [
+      "deadline_video",
+      "resource_economy"
+    ],
+    "round1_teacher": [
+      "balanced",
+      "shared_radio",
+      "video_first"
+    ],
+    "default": "balanced"
+  }
+}
