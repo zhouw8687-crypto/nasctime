@@ -92,7 +92,7 @@ def build_messages(events, decision, clock_epoch=None):
     observations = {
         r["sim_time_ns"]: r for r in events if r["type"] == "observation" and r["sim_time_ns"] <= decision
     }
-    clock_epoch = clock_epoch if clock_epoch is not None else secrets.randbits(55) + (1 << 55)
+    clock_epoch = clock_epoch if clock_epoch is not None else secrets.randbits(48) + (1 << 48)
     shift = clock_epoch - decision
     messages = []
     for tick in range(decision - 3 * PERIOD, decision + 1, PERIOD):
@@ -115,11 +115,24 @@ def eligible(message, decision):
     return receive <= decision < expiry
 
 
+def pack_frame(message, encode):
+    domain = message["domain"]
+    state = validate_state(domain, message["state"])
+    payload = encode(domain, state)
+    if not isinstance(payload, bytes) or len(payload) != CLOCK["payload_bytes_per_domain"]:
+        raise ValueError("A channel payload must be exactly four bytes")
+    return HEADER.pack(2, DOMAINS.index(domain), len(payload), 0, message["source_ns"]) + payload
+
+
+def bill_frames(decision, messages, encode):
+    """Serialize every emitted message after the selector has committed its decisions."""
+    return sum(len(pack_frame(m, encode)) * 8 for m in messages if m["source_ns"] <= decision)
+
+
 def project(decision, messages, encode=None, decode=None):
     if (encode is None) != (decode is None):
         raise ValueError("Both codec endpoints are required")
-    latest = {key: None for key in DOMAINS}
-    sent_bits = 0
+    ready = {}
     seen = set()
     for message in sorted(messages, key=lambda item: (item["source_ns"], DOMAINS.index(item["domain"]))):
         source = message["source_ns"]
@@ -130,21 +143,19 @@ def project(decision, messages, encode=None, decode=None):
         if key in seen:
             raise ValueError("Duplicate domain source frame")
         seen.add(key)
-        accepted = eligible(message, decision)
+        if eligible(message, decision):
+            ready[domain] = message
+    latest = {key: None for key in DOMAINS}
+    selected_bits = 0
+    for domain, message in ready.items():
+        source = message["source_ns"]
+        state = message["state"]
         if encode is not None:
-            state = validate_state(domain, message["state"])
-            payload = encode(domain, state)
-            if not isinstance(payload, bytes) or len(payload) != CLOCK["payload_bytes_per_domain"]:
-                raise ValueError("A channel payload must be exactly four bytes")
-            frame = HEADER.pack(2, DOMAINS.index(domain), len(payload), 0, source) + payload
-            sent_bits += len(frame) * 8
-            if accepted:
-                version, domain_id, size, reserved, stamp = HEADER.unpack_from(frame)
-                if (version, DOMAINS[domain_id], size, reserved, stamp) != (2, domain, 4, 0, source):
-                    raise ValueError("Frame envelope failed validation")
-                latest[domain] = {"age_ns": decision - stamp,
-                                  "state": validate_state(domain, decode(domain, frame[HEADER.size:]))}
-        elif accepted:
-            latest[domain] = {"age_ns": decision - source,
-                              "state": validate_state(domain, message["state"])}
-    return validate_model(dict(active_action=copy.deepcopy(ACTION), intent=copy.deepcopy(INTENT), latest=latest)), sent_bits
+            frame = pack_frame(message, encode)
+            selected_bits += len(frame) * 8
+            version, domain_id, size, reserved, stamp = HEADER.unpack_from(frame)
+            if (version, DOMAINS[domain_id], size, reserved, stamp) != (2, domain, 4, 0, source):
+                raise ValueError("Frame envelope failed validation")
+            state = decode(domain, frame[HEADER.size:])
+        latest[domain] = {"age_ns": decision - source, "state": validate_state(domain, state)}
+    return validate_model(dict(active_action=copy.deepcopy(ACTION), intent=copy.deepcopy(INTENT), latest=latest)), selected_bits

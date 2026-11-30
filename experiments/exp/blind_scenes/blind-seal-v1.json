@@ -1,0 +1,7 @@
+{
+  "schema_version": "blind-roster-seal/1",
+  "release": "r2-blind-v1",
+  "manifest_sha256": "c4b031f7d2077620536594cc0547e6f1ba17afc57227890324288a4b56692a6a",
+  "contract_sha256": "f578f86c595da4ddbb2711b16ad01ff75f0128a74a5707ec124d59c5502dbc55",
+  "disclosure": "commitment only; scene parameters and labels restricted to evaluation"
+}
